@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anvil — Forge sharper prompts. Build lasting skills.</title>
+<meta name="description" content="Anvil is a workshop for prompt engineering and Claude skill building — score your prompts live, test them against Claude, and turn playbooks into reusable skills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#home" data-view="home">
+    <span class="mark">⚒</span><span class="brand-word">Anvil</span>
+  </a>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="home">Home</button>
+    <button class="tab" data-view="studio">Prompt Studio</button>
+    <button class="tab" data-view="skills">Skill Builder</button>
+    <button class="tab" data-view="library">Library</button>
+    <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+  </nav>
+  <div class="topbar-spacer"></div>
+  <button class="btn-primary" id="newBtn">New</button>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="view active" id="view-home">
+  <div class="hero">
+    <div class="embers" id="embers" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="forge-scene" aria-hidden="true">
+        <svg viewBox="0 0 240 180" class="forge-svg">
+          <ellipse cx="120" cy="150" rx="70" ry="8" class="anvil-shadow"/>
+          <g class="anvil">
+            <path d="M55 120 L185 120 L175 100 L65 100 Z" class="anvil-body"/>
+            <rect x="95" y="120" width="50" height="14" class="anvil-waist"/>
+            <rect x="75" y="134" width="90" height="12" rx="2" class="anvil-base"/>
+            <path d="M175 100 L200 96 L205 106 L182 112 Z" class="anvil-horn"/>
+          </g>
+          <g class="hammer">
+            <rect x="112" y="10" width="8" height="70" rx="3" class="hammer-handle"/>
+            <rect x="96" y="4" width="40" height="20" rx="4" class="hammer-head"/>
+          </g>
+          <g class="sparks">
+            <circle cx="140" cy="98" r="2.5"/>
+            <circle cx="150" cy="92" r="2"/>
+            <circle cx="132" cy="90" r="1.8"/>
+            <circle cx="158" cy="100" r="2.2"/>
+            <circle cx="122" cy="94" r="1.6"/>
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="hero-title">Forge sharper prompts.<br>Build lasting skills.</h1>
+      <p class="hero-sub">A workshop for anyone who writes prompts or builds skills for Claude — score your work live, test it for real, and keep everything in one place.</p>
+
+      <form class="signup-card" id="signupForm" novalidate>
+        <p class="signup-label">Get early access</p>
+        <div class="signup-fields">
+          <input type="text" id="signupName" placeholder="Your name" autocomplete="name" required>
+          <input type="email" id="signupEmail" placeholder="you@email.com" autocomplete="email" required>
+        </div>
+        <button type="submit" class="btn-primary" id="signupBtn">Join the forge</button>
+        <p class="signup-msg" id="signupMsg" role="status" aria-live="polite"></p>
+        <p class="signup-fineprint">We only ask for your name and email — no account, no password. Stored as an issue in this project's own GitHub repo.</p>
+      </form>
+
+      <button class="btn-ghost enter-btn" id="enterAppBtn">Enter the workshop ↓</button>
+    </div>
+  </div>
+
+  <div class="features-row">
+    <div class="feature-card reveal">
+      <span class="feature-icon">◈</span>
+      <h3>Live prompt scoring</h3>
+      <p>A gauge reads your prompt against five habits that make prompts reliable, updating as you type.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">◈</span>
+      <h3>Real test runs</h3>
+      <p>Send your prompt to Claude from inside the editor and see exactly how it responds.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">◈</span>
+      <h3>Skills, packaged</h3>
+      <p>Turn a playbook into triggers, steps, and examples — exported as a ready SKILL.md file.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROMPT STUDIO ============ -->
+<section class="view" id="view-studio">
+  <div class="studio-grid">
+    <section class="editor-col">
+      <input type="text" id="promptName" class="field-title" placeholder="Untitled prompt" />
+
+      <div class="role-block">
+        <label>System instructions <span class="hint">optional — sets the role or ground rules</span></label>
+        <textarea id="systemField" class="mono-area" rows="3" placeholder="You are a meticulous copy editor who flags every ambiguous sentence..."></textarea>
+      </div>
+
+      <div class="role-block">
+        <label>Prompt</label>
+        <textarea id="userField" class="mono-area" rows="12" placeholder="Write the prompt here. Use {{double_braces}} for anything that should change each time you run it."></textarea>
+      </div>
+
+      <div class="variables-panel">
+        <h4>Variables</h4>
+        <div id="variablesList"></div>
+      </div>
+
+      <div class="editor-actions">
+        <button class="btn-secondary" id="savePromptBtn">Save to library</button>
+        <button class="btn-primary" id="runBtn">Run test ⚡</button>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <div class="gauge-card" id="gaugeCard">
+        <svg viewBox="0 0 200 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#c9634a"/>
+              <stop offset="50%" stop-color="#c9a227"/>
+              <stop offset="100%" stop-color="#7cb87a"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round"/>
+          <line id="needle" x1="100" y1="100" x2="100" y2="30" stroke="#eee9e0" stroke-width="4" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="7" fill="#c9a227" stroke="#100f14" stroke-width="2"/>
+        </svg>
+        <div class="gauge-readout">
+          <div class="gauge-score" id="scoreNum">0</div>
+          <span class="gauge-tier" id="scoreTier">Raw ore</span>
+        </div>
+      </div>
+
+      <ul class="checklist" id="checklist"></ul>
+
+      <div class="test-panel">
+        <h3>Test run</h3>
+        <div class="test-output empty" id="testOutput" aria-live="polite">Run a test to see Claude's response here.</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SKILL BUILDER ============ -->
+<section class="view" id="view-skills">
+  <div class="skill-grid">
+    <section class="editor-col">
+      <input type="text" id="skillName" class="field-title" placeholder="Untitled skill" />
+
+      <div class="role-block">
+        <label>Description <span class="hint">one line — this is what tells Claude when to reach for it</span></label>
+        <textarea id="skillDesc" class="desc-area" rows="2" placeholder="Use this whenever the user asks to reconcile a monthly expense report against receipts..."></textarea>
+      </div>
+
+      <div class="list-editor">
+        <label>When to use this</label>
+        <div class="list-items" id="triggersList"></div>
+        <button class="btn-add" data-add="triggers">+ Add trigger</button>
+      </div>
+
+      <div class="list-editor">
+        <label>Steps</label>
+        <div class="list-items" id="stepsList"></div>
+        <button class="btn-add" data-add="steps">+ Add step</button>
+      </div>
+
+      <div class="examples-grid">
+        <div class="list-editor">
+          <label>Good examples</label>
+          <div class="list-items" id="goodList"></div>
+          <button class="btn-add" data-add="good">+ Add example</button>
+        </div>
+        <div class="list-editor">
+          <label>Avoid</label>
+          <div class="list-items" id="badList"></div>
+          <button class="btn-add" data-add="bad">+ Add example</button>
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <button class="btn-secondary" id="saveSkillBtn">Save to library</button>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <div class="md-preview-card">
+        <div class="md-preview-header">
+          <h3>SKILL.md preview</h3>
+          <button class="btn-ghost" id="copyMdBtn">Copy</button>
+        </div>
+        <pre class="preview" id="mdPreview"></pre>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section class="view" id="view-library">
+  <div class="library-toolbar">
+    <input type="text" id="librarySearch" placeholder="Search prompts and skills..." />
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-filter="all">All</button>
+      <button class="pill" data-filter="prompts">Prompts</button>
+      <button class="pill" data-filter="skills">Skills</button>
+    </div>
+  </div>
+  <div class="library-grid" id="libraryGrid"></div>
+  <div class="library-footer">
+    <button id="clearAllBtn">Clear all saved data</button>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <span>Anvil — built in the open, deployed with GitHub Actions.</span>
+</footer>
+
+<script src="assets/js/github-config.js"></script>
+<script src="assets/js/signup.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
